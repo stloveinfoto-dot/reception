@@ -91,7 +91,7 @@
       <ul class="notice" id="price" hidden>
         <li>여권·이력서 등 일반 증명: <b>25,000원</b> (파일 기본 제공)</li>
         <li>미국비자·캐나다비자·명함판: <b>30,000원</b> (파일 기본 제공)</li>
-        <li>원본사이즈 파일: 별도 <b>20,000원</b></li>
+        <li>수정 후 원본사이즈 파일 별도판매: <b>20,000원</b></li>
       </ul>
     </fieldset>
 
@@ -189,7 +189,7 @@ form.addEventListener("click", async (e) => {
   if (!key) return;
   const { visit, use, phone4, car } = Object.fromEntries(new FormData(form));
   const text = [`[방문 접수] ${phone4}${car ? " (차량번호, 주차 쿠폰 등록)" : ""}`, `용무: ${visit}`, `세부 항목: ${use}`,
-    visit === PHOTO && "안내 확인: 기본 파일 2종, 원본사이즈 별도 20,000원, 1년 보관"].filter(Boolean).join("\n");
+    visit === PHOTO && "안내 확인: 기본 파일 2종, 수정 후 원본사이즈 파일 별도판매 20,000원, 1년 보관"].filter(Boolean).join("\n");
   const { name, url } = CHANNELS[key];
 
   $("message").textContent = text;
