@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>사진속애 접수</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f3ee; color: #221e1a; font: 20px/1.5 "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+  main { max-width: 480px; margin: 0 auto; padding: 20px 18px 40px; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 0 0 20px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 24px; }
+  legend, h2 { font-size: 21px; font-weight: 700; padding: 0; margin: 0 0 10px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choices label { position: relative; }
+  .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .choices span { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; text-align: center; background: #fff; border: 2px solid #b9afa3; border-radius: 10px; }
+  .choices input:checked + span { background: #3b3128; border-color: #3b3128; color: #fff; font-weight: 700; }
+  .choices input:focus-visible + span, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+  .notice { margin: 0 0 24px; padding: 0 0 0 22px; font-size: 18px; }
+  button, .open { display: block; width: 100%; min-height: 68px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 10px; padding: 18px 12px; }
+  .naver { background: #03c75a; color: #0b2414; }
+  .kakao { background: #fee500; color: #221e1a; }
+  .back { background: none; text-decoration: underline; font-weight: 400; }
+  #message { background: #fff; border: 2px solid #b9afa3; border-radius: 10px; padding: 14px; white-space: pre-line; user-select: all; -webkit-user-select: all; }
+  ol { padding-left: 28px; }
+  #channelBox { scroll-margin-bottom: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <form id="form">
+    <h1>어서 오세요, 사진속애입니다.<br>용무를 눌러 주세요.</h1>
+
+    <fieldset>
+      <legend>어떤 일로 오셨나요?</legend>
+      <div class="choices">
+        <label><input type="radio" name="visit" value="사진 촬영"><span>사진 촬영</span></label>
+        <label><input type="radio" name="visit" value="지난 사진 파일"><span>지난 사진 파일</span></label>
+        <label><input type="radio" name="visit" value="기타 문의"><span>기타 문의</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="useBox" hidden>
+      <legend>사진을 어디에 쓰시나요?</legend>
+      <div class="choices">
+        <label><input type="radio" name="use" value="여권"><span>여권</span></label>
+        <label><input type="radio" name="use" value="이력서"><span>이력서</span></label>
+        <label><input type="radio" name="use" value="자격증"><span>자격증</span></label>
+        <label><input type="radio" name="use" value="기타·직원과 상의"><span>기타·<br>직원과 상의</span></label>
+      </div>
+    </fieldset>
+
+    <section id="channelBox" hidden>
+      <h2>안내</h2>
+      <ul class="notice">
+        <li>기본 파일 2종(기념보관용, 인터넷 접수용)을 드립니다.</li>
+        <li>원본사이즈 파일은 별도 20,000원입니다.</li>
+        <li>촬영 파일은 1년간 보관 후 정리됩니다. 필요하신 파일은 개인 보관을 권장드립니다.</li>
+        <li>어린이 손님은 보호자 휴대폰으로 접수해 주세요.</li>
+      </ul>
+      <h2>사진을 어디로 받으시겠어요?</h2>
+      <button type="button" class="naver" data-channel="naver">네이버 톡톡 (네이버 로그인 필요)</button>
+      <button type="button" class="kakao" data-channel="kakao">카카오톡</button>
+    </section>
+  </form>
+
+  <section id="done" hidden>
+    <h1 id="doneTitle" tabindex="-1"></h1>
+    <p id="message"></p>
+    <ol>
+      <li>아래 버튼으로 톡방을 엽니다.</li>
+      <li>글 쓰는 칸을 길게 눌러 <b>붙여넣기</b>합니다.</li>
+      <li><b>보내기</b>를 누르면 접수가 끝납니다.</li>
+    </ol>
+    <a id="open" class="open"></a>
+    <p>어려우시면 이 화면을 직원에게 보여 주세요.</p>
+    <button type="button" class="back" id="back">다시 고르기</button>
+  </section>
+</main>
+
+<script>
+const CHANNELS = {
+  naver: { name: "네이버 톡톡", url: "https://talk.naver.com/wc4425" },
+  kakao: { name: "카카오톡", url: "https://pf.kakao.com/_rbTsxl/chat" },
+};
+const $ = (id) => document.getElementById(id);
+const form = $("form");
+
+form.addEventListener("change", () => {
+  const { visit, use } = Object.fromEntries(new FormData(form));
+  $("useBox").hidden = visit !== "사진 촬영";
+  $("channelBox").hidden = !visit || (visit === "사진 촬영" && !use);
+  if (!$("channelBox").hidden) $("channelBox").scrollIntoView({ block: "end" });
+});
+
+form.addEventListener("click", async (e) => {
+  const key = e.target.dataset.channel;
+  if (!key) return;
+  const { visit, use } = Object.fromEntries(new FormData(form));
+  const text = ["[방문 접수]", `용무: ${visit}`, visit === "사진 촬영" && `용도: ${use}`,
+    "안내 확인: 기본 파일 2종, 원본사이즈 별도 20,000원, 1년 보관"].filter(Boolean).join("\n");
+  const { name, url } = CHANNELS[key];
+
+  $("message").textContent = text;
+  const open = $("open");
+  open.textContent = `${name} 열기`;
+  open.className = `open ${key}`;
+  open.href = url;
+
+  let copied = true;
+  try { await navigator.clipboard.writeText(text); } catch { copied = false; }
+  $("doneTitle").textContent = copied ? "접수 내용이 복사됐습니다." : "아래 글을 길게 눌러 복사해 주세요.";
+  form.hidden = true;
+  $("done").hidden = false;
+  scrollTo(0, 0);
+  $("doneTitle").focus();
+});
+
+$("back").addEventListener("click", () => { $("done").hidden = true; form.hidden = false; });
+</script>
+</body>
+</html>
