@@ -20,6 +20,9 @@
   .choices input:focus-visible + span, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
   #phone4 { display: block; width: 100%; min-height: 68px; padding: 8px; font: inherit; font-size: 32px; font-weight: 700; letter-spacing: 0.3em; text-align: center; color: inherit; background: #fff; border: 2px solid #b9afa3; border-radius: 10px; }
   #phone4:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+  #carHint { margin: 0 0 6px; font-size: 18px; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 8px; font-size: 18px; }
+  .check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: #3b3128; }
   #phoneHint { margin: 8px 0 24px; font-size: 18px; }
   .notice { margin: 0 0 24px; padding: 0 0 0 22px; font-size: 18px; }
   button, .open { display: block; width: 100%; min-height: 68px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 10px; padding: 18px 12px; }
@@ -58,8 +61,10 @@
 
     <section id="phoneBox" hidden>
       <h2><label for="phone4">휴대폰 번호 끝 4자리</label></h2>
-      <input id="phone4" name="phone4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="phoneHint">
-      <p id="phoneHint">호명과 사진 구분에만 사용합니다. 어린이 손님은 보호자 번호를 눌러 주세요.</p>
+      <p id="carHint">지하에 차량 주차하셨다면 차량번호를 넣으셔도 됩니다.</p>
+      <label class="check"><input type="checkbox" name="car"> 차량번호로 넣을게요 (주차 쿠폰 등록)</label>
+      <input id="phone4" name="phone4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="carHint phoneHint">
+      <p id="phoneHint">호명, 사진 구분, 주차 쿠폰 등록에만 사용합니다. 어린이 손님은 보호자 번호를 눌러 주세요.</p>
     </section>
 
     <section id="channelBox" hidden>
@@ -117,8 +122,8 @@ form.addEventListener("submit", (e) => e.preventDefault());
 form.addEventListener("click", async (e) => {
   const key = e.target.dataset.channel;
   if (!key) return;
-  const { visit, use, phone4 } = Object.fromEntries(new FormData(form));
-  const text = [`[방문 접수] ${phone4}`, `용무: ${visit}`, visit === "사진 촬영" && `용도: ${use}`,
+  const { visit, use, phone4, car } = Object.fromEntries(new FormData(form));
+  const text = [`[방문 접수] ${phone4}${car ? " (차량번호, 주차 쿠폰 등록)" : ""}`, `용무: ${visit}`, visit === "사진 촬영" && `용도: ${use}`,
     "안내 확인: 기본 파일 2종, 원본사이즈 별도 20,000원, 1년 보관"].filter(Boolean).join("\n");
   const { name, url } = CHANNELS[key];
 
