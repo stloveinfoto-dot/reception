@@ -132,6 +132,9 @@ form.addEventListener("input", (e) => {
   $("price").hidden = $("photoNotice").hidden = visit !== PHOTO;
   $("naverGuide").hidden = use === "사진인화";
   $("kakaoGuide").hidden = use !== "사진인화";
+  const kakao = form.querySelector(".kakao");
+  if (use === "사진인화") form.querySelector(".naver").before(kakao); // 권하는 톡방을 위에 둔다
+  else $("channelBox").append(kakao);
   $("phoneBox").hidden = !chosen;
   $("channelBox").hidden = !ready;
   if (ready) phone.blur(); // 숫자판을 닫아 아래 버튼이 보이게 한다
