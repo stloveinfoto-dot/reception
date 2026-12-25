@@ -6,34 +6,64 @@
 <meta name="robots" content="noindex">
 <title>사진속애 접수</title>
 <style>
+  /* 촬영 배경지 색: 메뉴마다 하나씩, 고른 뒤에는 그 색이 안내 상자로 이어진다 */
+  :root { --ink: #1c2b3a; --line: #a9b4be; --blue: #c5dbea; --gray: #dcdad5; --rose: #f1d2ca; --tone: var(--blue); }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #f6f3ee; color: #221e1a; font: 20px/1.5 "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
-  main { max-width: 480px; margin: 0 auto; padding: 20px 18px 40px; }
-  h1 { font-size: 26px; line-height: 1.35; margin: 0 0 20px; }
-  fieldset { border: 0; padding: 0; margin: 0 0 24px; }
-  legend, h2 { font-size: 21px; font-weight: 700; padding: 0; margin: 0 0 10px; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 20px/1.5 "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+  main { max-width: 480px; margin: 0 auto; padding: 22px 16px 24px; }
+  h1 { font-size: 27px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; margin: 0 0 18px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 26px; min-width: 0; }
+  legend, h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; padding: 0; margin: 0 0 10px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* 첫 화면: 메뉴 세 장이 화면을 채운다 */
+  #form { display: flex; flex-direction: column; min-height: calc(100vh - 46px); min-height: calc(100svh - 46px); }
+  #menuBox { flex: 1; display: flex; margin: 0; }
+  .menus { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 10px; }
+  .menus label, .choices label { position: relative; display: block; }
+  .menus input, .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .menus .card { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 136px; padding: 16px 128px 16px 18px; border-radius: 6px; overflow: hidden; }
+  .menus b { font-size: 25px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+  .menus small { margin-top: 6px; font-size: 17px; line-height: 1.4; }
+  .menus svg { position: absolute; right: 12px; bottom: 0; width: 108px; height: 124px; }
+  .menus .blue svg, .menus .gray svg { top: 50%; bottom: auto; transform: translateY(-50%); }
+  @media (min-height: 760px) {
+    #form:not(.picked) .card { padding-right: 152px; }
+    #form:not(.picked) b { font-size: 28px; }
+    #form:not(.picked) small { font-size: 19px; }
+    #form:not(.picked) svg { width: 135px; height: 155px; }
+  }
+  .blue { background: var(--blue); } .gray { background: var(--gray); } .rose { background: var(--rose); }
+
+  /* 메뉴를 고른 뒤: 한 줄로 접는다 */
+  .picked #menuBox { flex: none; margin-bottom: 26px; }
+  .picked .menus { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .picked .menus .card { align-items: center; min-height: 72px; padding: 8px 6px; text-align: center; }
+  .picked .menus b { font-size: 18px; }
+  .picked .menus small, .picked .menus svg { display: none; }
+  .menus input:checked + .card { background: var(--ink); color: #fff; }
+
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .choices label { position: relative; }
-  .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
-  .choices span { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; text-align: center; background: #fff; border: 2px solid #b9afa3; border-radius: 10px; }
-  .choices input:checked + span { background: #3b3128; border-color: #3b3128; color: #fff; font-weight: 700; }
-  .choices input:focus-visible + span, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
-  #phone4 { display: block; width: 100%; min-height: 68px; padding: 8px; font: inherit; font-size: 32px; font-weight: 700; letter-spacing: 0.3em; text-align: center; color: inherit; background: #fff; border: 2px solid #b9afa3; border-radius: 10px; }
-  #phone4:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+  .choices span { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 6px; }
+  .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  input:focus-visible + span, #phone4:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+
+  #price { list-style: none; margin: 16px 0 0; padding: 0; font-size: 18px; }
+  #price li { padding: 9px 0; border-top: 1px solid var(--line); }
+  #phone4 { display: block; width: 100%; min-height: 72px; padding: 8px; font: inherit; font-size: 34px; font-weight: 800; letter-spacing: 0.3em; text-align: center; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 6px; }
   #carHint { margin: 0 0 6px; font-size: 18px; }
   .check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 8px; font-size: 18px; }
-  .check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: #3b3128; }
-  #phoneHint { margin: 8px 0 24px; font-size: 18px; }
-  .notice { margin: 0 0 24px; padding: 0 0 0 22px; font-size: 18px; }
-  #price { margin: 14px 0 0; }
-  .guide { margin: 0 0 14px; padding: 14px; background: #fff3c4; border-radius: 10px; }
+  .check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--ink); }
+  #phoneHint { margin: 8px 0 26px; font-size: 18px; }
+  .notice { margin: 0 0 26px; padding: 0 0 0 22px; font-size: 18px; }
+  .guide { margin: 0 0 14px; padding: 14px 16px; background: var(--tone); border-radius: 6px; }
   .login { margin: -4px 0 12px; font-size: 18px; text-align: center; }
-  button, .open { display: block; width: 100%; min-height: 68px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 10px; padding: 18px 12px; }
+  button, .open { display: block; width: 100%; min-height: 68px; border: 0; border-radius: 6px; font: inherit; font-weight: 800; text-align: center; text-decoration: none; margin-bottom: 10px; padding: 18px 12px; }
   .naver { background: #03c75a; color: #0b2414; }
   .kakao { background: #fee500; color: #221e1a; }
-  .back { background: none; text-decoration: underline; font-weight: 400; }
-  #message { background: #fff; border: 2px solid #b9afa3; border-radius: 10px; padding: 14px; white-space: pre-line; user-select: all; -webkit-user-select: all; }
-  ol { margin: 16px 0; padding: 14px 14px 14px 40px; font-size: 22px; background: #fff3c4; border-radius: 10px; }
+  .back { background: none; color: inherit; text-decoration: underline; font-weight: 400; }
+  #message { border: 2px solid var(--line); border-radius: 6px; padding: 14px; margin: 0; white-space: pre-line; user-select: all; -webkit-user-select: all; }
+  ol { margin: 16px 0; padding: 14px 14px 14px 42px; font-size: 22px; background: var(--tone); border-radius: 6px; }
   #phoneBox, #channelBox { scroll-margin-bottom: 24px; }
   [hidden] { display: none !important; }
 </style>
@@ -43,22 +73,25 @@
   <form id="form">
     <h1>어서 오세요, 사진속애입니다.<br>용무를 눌러 주세요.</h1>
 
-    <fieldset>
-      <legend>어떤 일로 오셨나요?</legend>
-      <div class="choices">
-        <label><input type="radio" name="visit" value="증명사진 촬영"><span>증명사진 촬영</span></label>
-        <label><input type="radio" name="visit" value="인화 및 액자제작"><span>인화 및 액자제작</span></label>
-        <label><input type="radio" name="visit" value="상담"><span>상담</span></label>
+    <div id="menuBox" role="radiogroup" aria-labelledby="menuTitle">
+      <span class="sr" id="menuTitle">어떤 일로 오셨나요?</span>
+      <div class="menus">
+        <label><input type="radio" name="visit" value="증명사진 촬영"><span class="card blue"><b>증명사진 촬영</b><small></small>
+          <svg viewBox="0 0 108 124" aria-hidden="true"><g transform="rotate(-9 40 70)"><path fill="#fff" d="M8 26h56v74H8z"/><path fill="#9fc0d6" d="M13 31h46v64H13z"/></g><g transform="rotate(5 70 66)"><path fill="#fff" d="M38 16h62v82H38z"/><path fill="#9fc0d6" d="M43 21h52v72H43z"/><circle cx="69" cy="48" r="13" fill="#1c2b3a"/><path fill="#1c2b3a" d="M46 93c0-17 9-26 23-26s23 9 23 26z"/></g></svg></span></label>
+        <label><input type="radio" name="visit" value="인화 및 액자제작"><span class="card gray"><b>인화 및 액자제작</b><small></small>
+          <svg viewBox="0 0 108 124" aria-hidden="true"><path fill="#1c2b3a" d="M4 14h100v88H4z"/><path fill="#fff" d="M12 22h84v72H12z"/><path fill="#c9b9a2" d="M24 33h60v50H24z"/><circle cx="44" cy="55" r="8" fill="#1c2b3a"/><circle cx="64" cy="52" r="8" fill="#1c2b3a"/><path fill="#1c2b3a" d="M30 83c0-12 5-18 14-18 5 0 8 2 10 5 2-5 5-8 10-8 9 0 14 7 14 21z"/></svg></span></label>
+        <label><input type="radio" name="visit" value="상담"><span class="card rose"><b>상담</b><small></small>
+          <svg viewBox="0 0 108 124" aria-hidden="true"><circle cx="30" cy="48" r="14" fill="#1c2b3a"/><path fill="#1c2b3a" d="M4 124V96c0-18 10-28 26-28s26 10 26 28v28z"/><circle cx="78" cy="56" r="13" fill="#a4574a"/><path fill="#a4574a" d="M54 124v-22c0-17 9-27 24-27s24 10 24 27v22z"/><circle cx="54" cy="88" r="10" fill="#fff"/><path fill="#fff" d="M36 124v-4c0-12 7-18 18-18s18 6 18 18v4z"/></svg></span></label>
       </div>
-    </fieldset>
+    </div>
 
     <fieldset id="useBox" hidden>
       <legend id="useTitle"></legend>
       <div class="choices" id="useChoices"></div>
       <ul class="notice" id="price" hidden>
-        <li>여권·이력서 등 일반 증명: 25,000원 (파일 기본 제공)</li>
-        <li>미국비자·캐나다비자·명함판: 30,000원 (파일 기본 제공)</li>
-        <li>원본사이즈 파일: 별도 20,000원</li>
+        <li>여권·이력서 등 일반 증명: <b>25,000원</b> (파일 기본 제공)</li>
+        <li>미국비자·캐나다비자·명함판: <b>30,000원</b> (파일 기본 제공)</li>
+        <li>원본사이즈 파일: 별도 <b>20,000원</b></li>
       </ul>
     </fieldset>
 
@@ -116,9 +149,15 @@ const CHANNELS = {
 };
 const $ = (id) => document.getElementById(id);
 const form = $("form");
+const TONE = { "증명사진 촬영": "--blue", "인화 및 액자제작": "--gray", "상담": "--rose" };
+form.querySelectorAll("[name=visit]").forEach((input) => {
+  input.parentNode.querySelector("small").textContent = MENU[input.value].join(", ");
+});
 
 form.addEventListener("input", (e) => {
   if (e.target.name === "visit") {
+    form.classList.add("picked");
+    document.documentElement.style.setProperty("--tone", `var(${TONE[e.target.value]})`);
     $("useTitle").textContent = e.target.value;
     $("useChoices").innerHTML = MENU[e.target.value]
       .map((item) => `<label><input type="radio" name="use" value="${item}"><span>${item}</span></label>`).join("");
