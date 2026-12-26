@@ -7,65 +7,101 @@
 <title>사진속애 접수</title>
 <style>
   /* 촬영 배경지 색: 메뉴마다 하나씩, 고른 뒤에는 그 색이 안내 상자로 이어진다 */
-  :root { --ink: #1c2b3a; --line: #a9b4be; --blue: #c5dbea; --gray: #dcdad5; --rose: #f1d2ca; --tone: var(--blue); }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #fff; color: var(--ink); font: 20px/1.5 "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
-  main { max-width: 480px; margin: 0 auto; padding: 22px 16px 24px; }
-  h1 { font-size: 27px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; margin: 0 0 18px; }
-  fieldset { border: 0; padding: 0; margin: 0 0 26px; min-width: 0; }
-  legend, h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; padding: 0; margin: 0 0 10px; }
+  :root {
+    --ink: #1c2b3a; --line: #b9c1c9; --blue: #c5dbea; --gray: #dcdad5; --rose: #f1d2ca; --tone: var(--blue);
+    --page: #f4f4f6; --sheet: #fff;
+    --r-card: 26px; --r-item: 18px;                      /* 큰 면일수록 둥글게 */
+    --lift: 0 1px 2px rgb(28 43 58 / .06), 0 6px 18px rgb(28 43 58 / .07);
+    --settle: cubic-bezier(.22, 1, .36, 1);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 20px/1.5 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-x: clip; }
+  main { position: relative; max-width: 480px; margin: 0 auto; padding: 22px 16px 24px; }
+  h1 { font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; margin: 0 0 18px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 30px; min-width: 0; }
+  legend, h2 { font-size: 23px; font-weight: 800; line-height: 1.3; letter-spacing: -0.022em; padding: 0; margin: 0 0 12px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* 누르는 순간 바로 눌리고, 떼면 부드럽게 돌아온다 */
+  .menus label, .choices label, button, .open { touch-action: manipulation; transition: transform 380ms var(--settle); }
+  .menus label:active, .choices label:active, button:active, .open:active { transform: scale(.965); transition: transform 90ms ease-out; }
 
   /* 첫 화면: 메뉴 세 장이 화면을 채운다 */
   #form { display: flex; flex-direction: column; min-height: calc(100vh - 46px); min-height: calc(100svh - 46px); }
-  #menuBox { flex: 1; display: flex; margin: 0; }
-  .menus { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 10px; }
+  #menuBox { position: relative; z-index: 1; flex: 1; display: flex; margin: 0; }
+  .menus { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 12px; }
   .menus label, .choices label { position: relative; display: block; }
-  .menus input, .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
-  .menus .card { display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 136px; padding: 16px 128px 16px 18px; border-radius: 6px; overflow: hidden; }
-  .menus b { font-size: 25px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+  .menus input, .choices input { position: absolute; z-index: 1; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .menus .card { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 136px; padding: 16px 128px 16px 22px; border-radius: var(--r-card); }
+  .menus .card::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--paper); box-shadow: var(--lift), inset 0 1px 0 rgb(255 255 255 / .55); transition: background-color 200ms ease-out; }
+  .menus b { font-size: 25px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
   .menus small { margin-top: 6px; font-size: 17px; line-height: 1.4; }
-  .menus svg { position: absolute; right: 12px; bottom: 0; width: 108px; height: 124px; }
+  .menus svg { position: absolute; right: 16px; bottom: 0; width: 108px; height: 124px; }
   .menus .blue svg, .menus .gray svg { top: 50%; bottom: auto; transform: translateY(-50%); }
+  .menus .rose svg { right: 24px; }
   @media (min-height: 760px) {
-    #form:not(.picked) .card { padding-right: 152px; }
+    #form:not(.picked) .card { padding-right: 160px; }
     #form:not(.picked) b { font-size: 28px; }
     #form:not(.picked) small { font-size: 19px; }
     #form:not(.picked) svg { width: 135px; height: 155px; }
   }
-  .blue { background: var(--blue); } .gray { background: var(--gray); } .rose { background: var(--rose); }
+  .blue { --paper: var(--blue); } .gray { --paper: var(--gray); } .rose { --paper: var(--rose); }
 
   /* 메뉴를 고른 뒤: 한 줄로 접는다 */
-  .picked #menuBox { flex: none; margin-bottom: 26px; }
+  .picked #menuBox { flex: none; margin-bottom: 28px; }
   .picked .menus { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .picked .menus .card { align-items: center; min-height: 72px; padding: 8px 6px; text-align: center; }
-  .picked .menus b { font-size: 18px; }
+  .picked .menus .card { align-items: center; min-height: 72px; padding: 8px 6px; text-align: center; border-radius: var(--r-item); }
+  .picked .menus b { font-size: 18px; letter-spacing: -0.015em; }
   .picked .menus small, .picked .menus svg { display: none; }
-  .menus input:checked + .card { background: var(--ink); color: #fff; }
+  .menus .card { transition: color 200ms ease-out; }
+  .menus input:checked + .card { --paper: var(--ink); color: #fff; }
+  .menus input:checked + .card::before { box-shadow: var(--lift); }
 
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .choices span { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 8px; text-align: center; background: #fff; border: 2px solid var(--line); border-radius: 6px; }
-  .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
-  input:focus-visible + span, #phone4:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
+  .choices span { display: flex; align-items: center; justify-content: center; min-height: 66px; padding: 8px; text-align: center; font-weight: 500; background: var(--sheet); border: 1.5px solid var(--line); border-radius: var(--r-item); transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out; }
+  .choices input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; box-shadow: var(--lift); }
+  input:focus-visible + span, #phone4:focus-visible, .check input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #1769c2; outline-offset: 3px; }
 
-  #price { list-style: none; margin: 16px 0 0; padding: 0; font-size: 18px; }
-  #price li { padding: 9px 0; border-top: 1px solid var(--line); }
-  #phone4 { display: block; width: 100%; min-height: 72px; padding: 8px; font: inherit; font-size: 34px; font-weight: 800; letter-spacing: 0.3em; text-align: center; color: inherit; background: #fff; border: 2px solid var(--ink); border-radius: 6px; }
-  #carHint { margin: 0 0 6px; font-size: 18px; }
-  .check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-bottom: 8px; font-size: 18px; }
-  .check input { width: 26px; height: 26px; flex: none; margin: 0; accent-color: var(--ink); }
-  #phoneHint { margin: 8px 0 26px; font-size: 18px; }
-  .notice { margin: 0 0 26px; padding: 0 0 0 22px; font-size: 18px; }
-  .guide { margin: 0 0 14px; padding: 14px 16px; background: var(--tone); border-radius: 6px; }
-  .login { margin: -4px 0 12px; font-size: 18px; text-align: center; }
-  button, .open { display: block; width: 100%; min-height: 68px; border: 0; border-radius: 6px; font: inherit; font-weight: 800; text-align: center; text-decoration: none; margin-bottom: 10px; padding: 18px 12px; }
+  /* 읽는 내용은 흰 묶음 하나에 담는다 */
+  #price, #photoNotice .notice { list-style: none; margin: 14px 0 0; padding: 4px 15px; font-size: 18px; background: var(--sheet); border-radius: var(--r-item); }
+  #price li, #photoNotice .notice li { padding: 9px 0; }
+  #price li + li, #photoNotice .notice li + li { border-top: 1px solid rgb(28 43 58 / .13); }
+  #photoNotice .notice { margin: 0 0 30px; }
+  #phone4 { display: block; width: 100%; min-height: 76px; padding: 8px; font: inherit; font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.3em; text-indent: 0.3em; text-align: center; color: inherit; background: var(--sheet); border: 2px solid var(--ink); border-radius: var(--r-item); }
+  #carHint { margin: 0 0 10px; font-size: 18px; }
+  .check { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: 14px; min-height: 60px; margin-bottom: 12px; padding: 10px 16px 10px 18px; font-size: 18px; line-height: 1.35; background: var(--sheet); border-radius: var(--r-item); touch-action: manipulation; }
+  .check input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 56px; height: 34px; margin: 0; border-radius: 17px; background: #87919b; transition: background-color 200ms ease-out; }
+  .check input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 14px; background: #fff; box-shadow: 0 2px 5px rgb(0 0 0 / .22); transition: transform 380ms var(--settle), width 160ms ease-out; }
+  .check:active input::before { width: 33px; }
+  .check input:checked { background: var(--ink); }
+  .check input:checked::before { transform: translateX(22px); }
+  .check:active input:checked::before { transform: translateX(17px); }
+  #phoneHint { margin: 10px 0 28px; font-size: 18px; }
+  .guide { margin: 0 0 16px; padding: 16px 18px; background: var(--tone); border-radius: var(--r-item); }
+  .login { margin: -4px 0 14px; font-size: 18px; text-align: center; }
+  button, .open { display: block; width: 100%; min-height: 70px; border: 0; border-radius: var(--r-item); font: inherit; font-weight: 800; letter-spacing: -0.015em; text-align: center; text-decoration: none; margin-bottom: 12px; padding: 18px 12px; }
   .naver { background: #03c75a; color: #0b2414; }
   .kakao { background: #fee500; color: #221e1a; }
-  .back { background: none; color: inherit; text-decoration: underline; font-weight: 400; }
-  #message { border: 2px solid var(--line); border-radius: 6px; padding: 14px; margin: 0; white-space: pre-line; user-select: all; -webkit-user-select: all; }
-  ol { margin: 16px 0; padding: 14px 14px 14px 42px; font-size: 22px; background: var(--tone); border-radius: 6px; }
+  .back { background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; font-weight: 400; }
+  #done { background: var(--page); }
+  #done.leaving { position: absolute; z-index: 2; inset: 0 0 auto; padding: 22px 16px 24px; pointer-events: none; }
+  #doneTitle { outline: none; }
+  #message { background: var(--sheet); border: 1.5px solid var(--line); border-radius: var(--r-item); padding: 16px 18px; margin: 0; white-space: pre-line; user-select: all; -webkit-user-select: all; }
+  ol { margin: 16px 0; padding: 16px 16px 16px 44px; font-size: 22px; background: var(--tone); border-radius: var(--r-item); }
   #phoneBox, #channelBox { scroll-margin-bottom: 24px; }
   [hidden] { display: none !important; }
+
+  /* 휴대폰 설정에서 '동작 줄이기'를 켠 손님에게는 크기 변화 없이 색으로만 반응한다 */
+  @media (prefers-reduced-motion: reduce) {
+    .menus label:active, .choices label:active, button:active, .open:active { transform: none; opacity: .7; }
+    .check input::before { transition: none; }
+  }
+  /* '대비 증가'를 켠 손님에게는 테두리를 또렷하게 */
+  @media (prefers-contrast: more) {
+    :root { --line: var(--ink); --page: #fff; }
+    .menus .card::before, #price, .check, .notice { outline: 1.5px solid var(--ink); }
+  }
 </style>
 </head>
 <body>
@@ -98,7 +134,7 @@
     <section id="phoneBox" hidden>
       <h2><label for="phone4">휴대폰 번호 끝 4자리</label></h2>
       <p id="carHint">지하에 차량 주차하셨다면 차량번호를 넣으셔도 됩니다.</p>
-      <label class="check"><input type="checkbox" name="car"> 차량번호로 넣을게요 (주차 쿠폰 등록)</label>
+      <label class="check"><input type="checkbox" role="switch" name="car"> 차량번호로 넣을게요 (주차 쿠폰 등록)</label>
       <input id="phone4" name="phone4" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="carHint phoneHint">
       <p id="phoneHint">호명, 사진 구분, 주차 쿠폰 등록에만 사용합니다. 어린이 손님은 보호자 번호를 눌러 주세요.</p>
     </section>
@@ -149,13 +185,62 @@ const CHANNELS = {
 };
 const $ = (id) => document.getElementById(id);
 const form = $("form");
+
+/* ── 움직임 ── */
+document.addEventListener("touchstart", () => {}, { passive: true }); // 아이폰에서 누르는 순간 :active가 켜지게 한다
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// 튕김 없는 스프링(damping 1.0, response 0.4초)을 곡선으로 옮긴 것
+const SPRING_MS = 560;
+const SPRING = (() => {
+  const w = (2 * Math.PI) / 0.4;
+  const points = Array.from({ length: 29 }, (_, i) => {
+    const t = (i / 28) * (SPRING_MS / 1000);
+    return i === 28 ? 1 : +(1 - (1 + w * t) * Math.exp(-w * t)).toFixed(4);
+  });
+  const curve = `linear(${points.join(",")})`;
+  return CSS.supports("transition-timing-function", curve) ? curve : "cubic-bezier(.22, 1, .36, 1)";
+})();
+// 새로 나타나는 칸: 들어올 방향만큼 떨어진 곳에서 제자리로 온다
+function enter(el, x, y) {
+  const from = calm.matches ? "none" : `translate(${x}px, ${y}px)`;
+  el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }],
+    calm.matches ? { duration: 180, easing: "ease-out" } : { duration: SPRING_MS, easing: SPRING });
+}
+// 큰 메뉴 세 장이 사라졌다 나타나지 않고, 있던 자리에서 줄어들며 한 줄로 모인다
+function measureCards() {
+  const read = () => [...form.querySelectorAll(".card")].map((card) => {
+    const b = card.querySelector("b");
+    const range = document.createRange(); range.selectNodeContents(b);
+    return { card, b, box: card.getBoundingClientRect(), text: range.getBoundingClientRect(),
+      size: parseFloat(getComputedStyle(b).fontSize), radius: getComputedStyle(card).borderRadius };
+  });
+  const before = read();
+  return () => {
+    if (calm.matches) return enter(form.querySelector(".menus"), 0, 0);
+    read().forEach(({ card, b, box, text, size, radius }, i) => {
+      const old = before[i];
+      const timing = { duration: SPRING_MS, easing: SPRING };
+      const inset = [old.box.top - box.top, box.right - old.box.right, box.bottom - old.box.bottom, old.box.left - box.left];
+      card.animate([{ inset: inset.map((n) => `${n}px`).join(" "), borderRadius: old.radius }, { inset: "0px", borderRadius: radius }],
+        { ...timing, pseudoElement: "::before" });
+      const dx = old.text.left + old.text.width / 2 - (text.left + text.width / 2);
+      const dy = old.text.top + old.text.height / 2 - (text.top + text.height / 2);
+      b.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${old.size / size})` }, { transform: "none" }], timing);
+    });
+  };
+}
+
 const TONE = { "증명사진 촬영": "--blue", "인화 및 액자제작": "--gray", "상담": "--rose" };
 form.querySelectorAll("[name=visit]").forEach((input) => {
   input.parentNode.querySelector("small").textContent = MENU[input.value].join(", ");
 });
 
 form.addEventListener("input", (e) => {
+  const sections = ["useBox", "phoneBox", "channelBox"].map($);
+  const wasHidden = sections.map((el) => el.hidden);
+  let collapse = null;
   if (e.target.name === "visit") {
+    if (!form.classList.contains("picked")) collapse = measureCards();
     form.classList.add("picked");
     document.documentElement.style.setProperty("--tone", `var(${TONE[e.target.value]})`);
     $("useTitle").textContent = e.target.value;
@@ -178,7 +263,13 @@ form.addEventListener("input", (e) => {
   $("channelBox").hidden = !ready;
   if (ready) phone.blur(); // 숫자판을 닫아 아래 버튼이 보이게 한다
   // 입력 직후 브라우저가 스스로 화면을 옮기므로 그다음에 이동한다
-  if (chosen) requestAnimationFrame(() => $(ready ? "channelBox" : "phoneBox").scrollIntoView({ block: "end" }));
+  requestAnimationFrame(() => {
+    if (chosen) $(ready ? "channelBox" : "phoneBox").scrollIntoView({ block: "end", behavior: calm.matches ? "auto" : "smooth" });
+    // 이동할 자리를 먼저 정한 뒤에 움직임을 건다 (순서가 바뀌면 멈추는 위치가 어긋난다)
+    collapse?.();
+    sections.forEach((el, i) => { if (wasHidden[i] && !el.hidden) enter(el, 0, 28); });
+    if (e.target.name === "visit" && !wasHidden[0]) enter($("useChoices"), 0, 0);
+  });
 });
 
 // 숫자판의 '이동' 키가 페이지를 새로고침해 입력이 사라지는 것을 막는다
@@ -202,12 +293,25 @@ form.addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText(text); } catch { copied = false; }
   $("doneTitle").textContent = copied ? "접수 내용이 복사됐습니다." : "아래 글을 길게 눌러 복사해 주세요.";
   form.hidden = true;
-  $("done").hidden = false;
+  const done = $("done");
+  done.getAnimations().forEach((a) => a.cancel()); // 닫히던 중이면 멈추고 다시 연다
+  done.classList.remove("leaving");
+  done.hidden = false;
   scrollTo(0, 0);
-  $("doneTitle").focus();
+  $("doneTitle").focus({ preventScroll: true });
+  enter(done, 56, 0);
 });
 
-$("back").addEventListener("click", () => { $("done").hidden = true; form.hidden = false; });
+// 오른쪽에서 들어온 화면은 오른쪽으로 나간다. 나가는 동안에도 아래 화면은 바로 누를 수 있다
+$("back").addEventListener("click", () => {
+  const done = $("done");
+  form.hidden = false;
+  done.classList.add("leaving");
+  const leave = done.animate(
+    [{ opacity: 1, transform: "none" }, { opacity: 0, transform: calm.matches ? "none" : "translateX(56px)" }],
+    { duration: calm.matches ? 150 : 260, easing: "cubic-bezier(.3, 0, .6, 1)" });
+  leave.onfinish = () => { done.hidden = true; done.classList.remove("leaving"); };
+});
 </script>
 </body>
 </html>
